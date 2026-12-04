@@ -3,6 +3,7 @@ import * as dgram from 'node:dgram';
 import EventEmitter from 'node:events';
 import type { MiioResponse, MiioTransportErrorCode } from '../types/miio';
 import type { AdapterTimeout } from '../types/adapter';
+import { registerUsedResource } from './usedResources';
 
 interface MiioAdapter {
     config: {
@@ -79,6 +80,7 @@ class Miio extends EventEmitter {
         this.server.on('listening', () => {
             const address = this.server.address();
             this.adapter.log.debug(`server started on ${address.address}:${address.port}`);
+            void registerUsedResource(this.adapter, 'udpPort', { port: address.port });
             this.__sendPing();
         });
         this.server.on('message', (message, remoteInfo) => this._handleMessage(message, remoteInfo));

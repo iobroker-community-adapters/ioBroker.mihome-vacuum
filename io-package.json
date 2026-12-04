@@ -143,6 +143,7 @@
     },
     "platform": "Javascript/Node.js",
     "mode": "daemon",
+    "declareUsedResources": true,
     "nogit": true,
     "loglevel": "info",
     "compact": true,
