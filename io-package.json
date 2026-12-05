@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "mihome-vacuum",
-    "version": "6.2.1",
+    "version": "6.3.0",
     "news": {
+      "6.3.0": {
+        "en": "The used UDP port is reported to js-controller 8, which warns when a port is used twice\nAdded the message \"help\": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help\nFixed: the message \"cleanRooms\" now cleans the room channels of the given ioBroker rooms instead of throwing a TypeError",
+        "de": "Der benutzte UDP-Port wird an js-controller 8 gemeldet, der warnt, wenn ein Port doppelt benutzt wird\nNachricht „help“ hinzugefügt: eine Beschreibung aller Nachrichten für KI-Agenten (z. B. pi-agent) und common.supportedMessages.help\nBehoben: Die Nachricht „cleanRooms“ reinigt jetzt die Raumkanäle der angegebenen ioBroker-Räume, statt einen TypeError zu werfen",
+        "ru": "Используемый UDP-порт сообщается js-controller 8, который предупреждает, если порт используется дважды\nДобавлено сообщение «help»: описание всех сообщений для ИИ-агентов (например, pi-agent) и common.supportedMessages.help\nИсправлено: сообщение «cleanRooms» теперь убирает каналы комнат для указанных комнат ioBroker, а не выбрасывает TypeError",
+        "pt": "A porta UDP usada é comunicada ao js-controller 8, que avisa quando uma porta é usada duas vezes\nAdicionada a mensagem “help”: uma descrição de todas as mensagens para agentes de IA (p. ex. pi-agent) e common.supportedMessages.help\nCorrigido: a mensagem “cleanRooms” agora limpa os canais de cômodos dos cômodos do ioBroker indicados em vez de lançar um TypeError",
+        "nl": "De gebruikte UDP-poort wordt gemeld aan js-controller 8, die waarschuwt wanneer een poort twee keer wordt gebruikt\nHet bericht „help” toegevoegd: een beschrijving van alle berichten voor AI-agents (bijv. pi-agent) en common.supportedMessages.help\nOpgelost: het bericht „cleanRooms” reinigt nu de kamerkanalen van de opgegeven ioBroker-kamers in plaats van een TypeError te geven",
+        "fr": "Le port UDP utilisé est signalé à js-controller 8, qui avertit lorsqu'un port est utilisé deux fois\nAjout du message « help » : une description de tous les messages pour les agents IA (p. ex. pi-agent) et common.supportedMessages.help\nCorrigé : le message « cleanRooms » nettoie désormais les canaux de pièces des pièces ioBroker indiquées au lieu de lever une TypeError",
+        "it": "La porta UDP usata viene segnalata a js-controller 8, che avvisa quando una porta viene usata due volte\nAggiunto il messaggio «help»: una descrizione di tutti i messaggi per agenti IA (ad es. pi-agent) e common.supportedMessages.help\nCorretto: il messaggio «cleanRooms» ora pulisce i canali delle stanze ioBroker indicate invece di generare un TypeError",
+        "es": "El puerto UDP usado se comunica a js-controller 8, que avisa cuando un puerto se usa dos veces\nAñadido el mensaje «help»: una descripción de todos los mensajes para agentes de IA (p. ej. pi-agent) y common.supportedMessages.help\nCorregido: el mensaje «cleanRooms» ahora limpia los canales de habitación de las habitaciones de ioBroker indicadas en lugar de lanzar un TypeError",
+        "pl": "Używany port UDP jest zgłaszany do js-controller 8, który ostrzega, gdy port jest używany dwukrotnie\nDodano komunikat „help”: opis wszystkich komunikatów dla agentów AI (np. pi-agent) oraz common.supportedMessages.help\nNaprawiono: komunikat „cleanRooms” sprząta teraz kanały pokojów dla podanych pomieszczeń ioBroker zamiast zgłaszać TypeError",
+        "uk": "Використовуваний UDP-порт повідомляється js-controller 8, який попереджає, коли порт використовується двічі\nДодано повідомлення «help»: опис усіх повідомлень для AI-агентів (наприклад, pi-agent) і common.supportedMessages.help\nВиправлено: повідомлення «cleanRooms» тепер прибирає канали кімнат для вказаних кімнат ioBroker, а не викликає TypeError",
+        "zh-cn": "已使用的 UDP 端口会报告给 js-controller 8，当一个端口被重复使用时它会发出警告\n新增消息“help”：为 AI 代理（例如 pi-agent）描述所有消息，并添加 common.supportedMessages.help\n修复：消息“cleanRooms”现在会清扫指定 ioBroker 房间对应的房间通道，而不再抛出 TypeError"
+      },
       "6.2.1": {
         "en": "Fixed the release checks that stopped the publication of 6.2.0; this version contains all changes of 6.2.0",
         "de": "Die Release-Checks verhinderten die Veröffentlichung von 6.2.0; sie enthält alle Änderungen von 6.2.0",
@@ -80,19 +93,6 @@
         "pl": "uaktualnianie zależności\nzastąp wniosek aksjozami\nnaprawić problemy logowania poprzez zastąpienie i przeniesienie kodu do XiaomiCloudConnector",
         "uk": "оновлення залежності\nзамінити запит з axios\nвиправлено проблеми логіну за допомогою заміни та переміщення коду до XiaomiCloudConnector",
         "zh-cn": "更新依赖关系\n将请求替换为轴\n通过替换和移动代码到 XiaomiCloud 连接器来修正登录问题"
-      },
-      "5.2.0": {
-        "en": "add IP Adress to info\nassign rockrobo (valetudo) to roborock Manager",
-        "de": "iP-Adresse hinzufügen\nrockrobo (valetudo) dem roborock Manager zuordnen",
-        "ru": "добавить IP адрес в информацию\nназначить Rockrobo (valetudo) менеджеру по разбойникам",
-        "pt": "adicionar endereço IP para informações\natribuir rockrobo (vatudo) ao gerente de roborock",
-        "nl": "iP adres toevoegen aan info\nrockrobo (valetudo) toewijzen aan Roborock Manager",
-        "fr": "ajouter IP Adresse à info\naffecter rockrobo (valetudo) au gestionnaire de roborock",
-        "it": "aggiungere indirizzo IP alle informazioni\nassegnare rockrobo (valetudo) a roborock Manager",
-        "es": "añadir IP Dirección a info\nasignar rockrobo (valetudo) a roborock Manager",
-        "pl": "dodaj adres IP do informacji\nprzydzielić rockrobo (valetudo) do roborock Manager",
-        "uk": "додати IP-адресу на інформацію\nпризначте рокробо (valetudo) до roborock Manager",
-        "zh-cn": "将 IP 服装添加到信息中\n指定 Rockrobo( valetudo) 为 Roborock 管理器"
       }
     },
     "titleLang": {
