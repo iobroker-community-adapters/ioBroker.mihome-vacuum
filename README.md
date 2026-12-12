@@ -71,6 +71,11 @@ not listed above usually works with the same library: basic control, status, bat
 the robot uses the standard properties, and properties the robot does not expose stay empty. If such a model works for you, open an issue
 with the model id and firmware version so it can be added to the table.
 
+`xiaomi.vacuum.d109gl` (X20 Max) and `xiaomi.vacuum.d102gl` do not follow the Dreame layout but Xiaomi's own MIOT specification. They use
+a property and action mapping of their own (status, error, cleaning area and time, battery, volume, do-not-disturb and the mop pad, main
+brush, side brush and filter consumables); map actions are not sent to these models. Other `xiaomi.vacuum.*` models still use the Dreame
+mapping ([#1011](https://github.com/iobroker-community-adapters/ioBroker.mihome-vacuum/issues/1011)).
+
 If the log shows `Model <id> not supported! You can try to setup manually a library in settings.`, the model id starts with a prefix the
 adapter does not know (for example `ijai` or `xtl`). The adapter then creates no states although the instance is running. You can force one
 of the libraries with the **Manager** option in the instance settings; devices that use the MIOT protocol sometimes work with the Dreame
@@ -408,6 +413,10 @@ requests.
     ### **WORK IN PROGRESS**
     * ()
 -->
+### **WORK IN PROGRESS**
+
+* (GermanBluefox) xiaomi.vacuum.d109gl and xiaomi.vacuum.d102gl use their own MIoT mapping instead of the Dreame mapping; the consumable resets no longer send foreign actions such as clear-map (#1011)
+
 ### 6.3.0 (2026-12-05)
 
 * (@GermanBluefox) The used UDP port is reported to js-controller 8, which warns when a port is used twice

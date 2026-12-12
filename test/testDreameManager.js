@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const DreameManager = require('../build/lib/dreame');
+const { xiaomiProtocol } = require('../build/lib/xiaomiProtocol');
 
 function asDreameAdapter(adapter) {
     return /** @type {import('../src/types/dreame').DreameAdapter} */ (/** @type {unknown} */ (adapter));
@@ -426,5 +427,106 @@ describe('DreameManager TypeScript runtime', () => {
         assert.equal(adapter.debugMessages.includes('Action successfull!'), false);
         assert.equal(adapter.debugMessages.includes('Received Dreame property response'), false);
         assert.equal(calls.filter(call => call.method === 'get_properties').length > 1, true);
+    });
+});
+
+describe('DreameManager with Xiaomi protocol (xiaomi.vacuum.d109gl, #1011)', () => {
+    it('sends the side brush reset as 13/1 and never touches the vacuum-map service', async () => {
+        const adapter = createAdapter();
+        const calls = [];
+        const manager = new DreameManager(
+            asDreameAdapter(adapter),
+            {
+                sendMessage: async (method, params) => {
+                    calls.push({ method, params });
+                    return method === 'action' ? { result: { code: 0 } } : { result: [] };
+                },
+            },
+            xiaomiProtocol,
+        );
+        await manager.ready;
+        await waitForManager();
+        manager.getStates = async () => undefined;
+        calls.length = 0;
+
+        await manager.stateChange('mihome-vacuum.test.consumable.side_brush_reset', { val: true, ack: false });
+        await manager.close();
+
+        const actions = calls.filter(call => call.method === 'action');
+        assert.deepEqual(actions.map(call => [call.params.siid, call.params.aiid]), [[13, 1]]);
+        assert.equal(Object.values(xiaomiProtocol.DreameActions).some(action => action.siid === 10), false);
+    });
+
+    it('requests at most 8 properties and skips the wash-base probe', async () => {
+        const adapter = createAdapter();
+        const requests = [];
+        const manager = new DreameManager(
+            asDreameAdapter(adapter),
+            {
+                sendMessage: async (method, params) => {
+                    requests.push({ method, params });
+                    return { result: [] };
+                },
+            },
+            xiaomiProtocol,
+        );
+        await manager.ready;
+        await waitForManager();
+        await manager.close();
+
+        const propertyRequests = requests.filter(request => request.method === 'get_properties');
+        assert.equal(propertyRequests.length > 1, true);
+        assert.equal(propertyRequests.every(request => request.params.length <= 8), true);
+        const requestedProperties = propertyRequests.flatMap(request => request.params);
+        assert.equal(requestedProperties.some(property => property.siid === 4 && property.piid === 25), false);
+        assert.equal(manager.washBaseAvailable, false);
+    });
+
+    it('maps status, charging and cleaning time from the device answer', async () => {
+        const adapter = createAdapter();
+        const objectIds = [];
+        adapter.setObjectNotExistsAsync = async id => {
+            objectIds.push(id);
+        };
+        const values = { '2.2': 2, '2.7': 60, '3.1': 100, '3.2': 1, '13.1': 80 };
+        const manager = new DreameManager(
+            asDreameAdapter(adapter),
+            {
+                sendMessage: async (_method, params) => ({
+                    // the device replaces the did in its answer
+                    result: params.map(property => ({
+                        did: '123456789',
+                        siid: property.siid,
+                        piid: property.piid,
+                        code: 0,
+                        value: values[`${property.siid}.${property.piid}`] ?? 0,
+                    })),
+                }),
+            },
+            xiaomiProtocol,
+        );
+        await manager.ready;
+        await waitForManager();
+        await manager.close();
+
+        assert.deepEqual(adapter.states.get('info.state'), { val: 8, ack: true });
+        assert.deepEqual(adapter.states.get('info.cleanedtime'), { val: 1, ack: true });
+        assert.deepEqual(adapter.states.get('info.battery'), { val: 100, ack: true });
+        assert.deepEqual(adapter.states.get('info.is_charging'), { val: true, ack: true });
+        assert.deepEqual(adapter.states.get('consumable.side_brush'), { val: 80, ack: true });
+        assert.equal(objectIds.includes('consumable.sensors_reset'), false);
+        assert.equal(objectIds.includes('info.dock_state'), false);
+    });
+
+    it('maps unknown status values to unknown instead of guessing', () => {
+        const manager = new DreameManager(
+            asDreameAdapter(createAdapter()),
+            { sendMessage: async () => ({ result: [] }) },
+            xiaomiProtocol,
+        );
+        void manager.close();
+
+        assert.equal(manager.mapDeviceValueToStateValue(21, xiaomiProtocol.DreameProperties.STATE), 0);
+        assert.equal(manager.mapDeviceValueToStateValue(9, xiaomiProtocol.DreameProperties.STATE), '34');
     });
 });

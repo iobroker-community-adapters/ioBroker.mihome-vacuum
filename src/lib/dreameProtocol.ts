@@ -438,6 +438,27 @@ const DreameBlockedObjects: string[] = [
     'dust_collection_reset',
 ];
 
+const DreamePollingProperties: DreamePropertyDefinition[] = [
+    DreameProperties.STATE,
+    DreameProperties.ERROR,
+    DreameProperties.BATTERY_LEVEL,
+    DreameProperties.CHARGING_STATUS,
+    DreameProperties.CLEANED_AREA,
+    DreameProperties.CLEANING_TIME,
+    DreameProperties.VOLUME,
+    DreameProperties.MAIN_BRUSH_LEFT,
+    DreameProperties.MOP_PAD_LEFT,
+    DreameProperties.SIDE_BRUSH_LEFT,
+    DreameProperties.FILTER_LEFT,
+    DreameProperties.SENSOR_DIRTY_LEFT,
+    DreameProperties.SUCTION_LEVEL,
+    DreameProperties.WATER_VOLUME,
+    DreameProperties.DND,
+    DreameProperties.TOTAL_CLEANING_TIME,
+    DreameProperties.CLEANING_COUNT,
+    DreameProperties.TOTAL_CLEANED_AREA,
+];
+
 export const dreameProtocol: DreameProtocolModule = {
     DreameWaterVolumes,
     DreameErrors,
@@ -446,4 +467,6 @@ export const dreameProtocol: DreameProtocolModule = {
     DreameProperties,
     DreameActions,
     DreameBlockedObjects,
+    DreamePollingProperties,
+    PropertyChunkSize: 15,
 };
