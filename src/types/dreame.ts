@@ -47,6 +47,10 @@ export interface DreamePropertyDefinition {
     piid: number;
     control?: string;
     control_mapping?: Record<string, unknown>;
+    /** State value used when control_mapping has no entry for the device value */
+    control_fallback?: unknown;
+    /** Converts the raw device value before mapping, e.g. seconds to minutes */
+    convert?: (value: unknown) => unknown;
     type?: 'int' | 'boolean';
 }
 
@@ -82,4 +86,8 @@ export interface DreameProtocolModule {
     DreameProperties: Record<string, DreamePropertyDefinition>;
     DreameActions: Record<string, DreameActionDefinition>;
     DreameBlockedObjects: string[];
+    /** Polled properties in request order; defaults to all properties with a control (without wash base status) */
+    DreamePollingProperties?: DreamePropertyDefinition[];
+    /** Maximum number of properties per get_properties request */
+    PropertyChunkSize?: number;
 }

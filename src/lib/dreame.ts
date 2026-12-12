@@ -9,6 +9,7 @@ import type {
     DreameObjectsModule,
     DreamePropertyDefinition,
     DreamePropertyValue,
+    DreameProtocolModule,
     DreameState,
 } from '../types/dreame';
 import type { AdapterTimeout } from '../types/adapter';
@@ -48,63 +49,64 @@ class DreameManager {
 
     readonly Miio: DreameMiioClient;
     readonly adapter: DreameAdapter;
+    readonly properties: Record<string, DreamePropertyDefinition>;
+    readonly actions: Record<string, DreameActionDefinition>;
+    readonly blockedObjects: string[];
+    readonly chunkSize: number;
     washBaseAvailable = false;
     globalTimeouts: Record<string, AdapterTimeout | undefined> = {};
     closed = false;
     miotUnsupportedWarned = false;
-    readonly PARAMS: DreamePropertyDefinition[] = [
-        DreameProperties.STATE,
-        DreameProperties.ERROR,
-        DreameProperties.BATTERY_LEVEL,
-        DreameProperties.CHARGING_STATUS,
-        DreameProperties.CLEANED_AREA,
-        DreameProperties.CLEANING_TIME,
-        DreameProperties.VOLUME,
-        DreameProperties.MAIN_BRUSH_LEFT,
-        DreameProperties.MOP_PAD_LEFT,
-        DreameProperties.SIDE_BRUSH_LEFT,
-        DreameProperties.FILTER_LEFT,
-        DreameProperties.SENSOR_DIRTY_LEFT,
-        DreameProperties.SUCTION_LEVEL,
-        DreameProperties.WATER_VOLUME,
-        DreameProperties.DND,
-        DreameProperties.TOTAL_CLEANING_TIME,
-        DreameProperties.CLEANING_COUNT,
-        DreameProperties.TOTAL_CLEANED_AREA,
-    ];
+    readonly PARAMS: DreamePropertyDefinition[];
     readonly ready: Promise<void>;
 
-    constructor(adapterInstance: DreameAdapter, Miio: DreameMiioClient) {
+    constructor(
+        adapterInstance: DreameAdapter,
+        Miio: DreameMiioClient,
+        protocolModule: DreameProtocolModule = protocol,
+    ) {
         this.Miio = Miio;
         this.adapter = adapterInstance;
+        this.properties = protocolModule.DreameProperties;
+        this.actions = protocolModule.DreameActions;
+        this.blockedObjects = protocolModule.DreameBlockedObjects;
+        this.chunkSize = protocolModule.PropertyChunkSize ?? 15;
+        const washBaseStatus = this.properties.SELF_WASH_BASE_STATUS;
+        // the wash base status is only polled once the probe below found a wash base
+        const pollingProperties =
+            protocolModule.DreamePollingProperties ??
+            Object.values(this.properties).filter(property => property.control && property !== washBaseStatus);
+        this.PARAMS = [...pollingProperties];
         this.adapter.log.debug('select dreame protocol...');
 
-        const data = [
-            {
-                did: '',
-                siid: DreameProperties.SELF_WASH_BASE_STATUS.siid,
-                piid: DreameProperties.SELF_WASH_BASE_STATUS.piid,
-            },
-        ];
-        void this.Miio.sendMessage('get_properties', data)
-            .then(result => {
-                if (this.closed) {
-                    return;
-                }
-                const properties = resultArray(result);
-                if (properties?.[0] && properties[0].code != -1) {
-                    this.washBaseAvailable = true;
-                    this.PARAMS.push(DreameProperties.SELF_WASH_BASE_STATUS);
-                    this.adapter.log.debug('Wash base found!');
-                } else {
-                    this.adapter.log.debug('No wash base found!');
-                }
-            })
-            .catch(() => {
-                if (!this.closed) {
-                    this.adapter.log.debug('Could not determine wash base availability');
-                }
-            });
+        if (washBaseStatus) {
+            const data = [
+                {
+                    did: '',
+                    siid: washBaseStatus.siid,
+                    piid: washBaseStatus.piid,
+                },
+            ];
+            void this.Miio.sendMessage('get_properties', data)
+                .then(result => {
+                    if (this.closed) {
+                        return;
+                    }
+                    const properties = resultArray(result);
+                    if (properties?.[0] && properties[0].code != -1) {
+                        this.washBaseAvailable = true;
+                        this.PARAMS.push(washBaseStatus);
+                        this.adapter.log.debug('Wash base found!');
+                    } else {
+                        this.adapter.log.debug('No wash base found!');
+                    }
+                })
+                .catch(() => {
+                    if (!this.closed) {
+                        this.adapter.log.debug('Could not determine wash base availability');
+                    }
+                });
+        }
 
         this.ready = this.main();
     }
@@ -112,7 +114,7 @@ class DreameManager {
     private async createObjects(prefix: string, definitions: DreameObjectDefinition[], logName: string): Promise<void> {
         await Promise.all(
             definitions.map(async object => {
-                if (!DreameBlockedObjects.includes(object._id)) {
+                if (!this.blockedObjects.includes(object._id)) {
                     const contents = await this.adapter.setObjectNotExistsAsync(
                         `${prefix}${object._id ? `.${object._id}` : ''}`,
                         object,
@@ -130,10 +132,10 @@ class DreameManager {
         await this.createObjects('info', objects.stockInfo, 'State for stockInfo');
         await this.createObjects('setting', objects.settings, 'State for settings');
 
-        if (!DreameBlockedObjects.includes('consumable')) {
+        if (!this.blockedObjects.includes('consumable')) {
             await this.adapter.setObjectNotExistsAsync('consumable', objects.stockConsumable.channel);
             for (const item of Object.values(objects.stockConsumable.list)) {
-                if (!DreameBlockedObjects.includes(item.state._id)) {
+                if (!this.blockedObjects.includes(item.state._id)) {
                     let contents = await this.adapter.setObjectNotExistsAsync(
                         `consumable.${item.state._id}`,
                         item.state,
@@ -172,7 +174,7 @@ class DreameManager {
         this.adapter.clearTimeout(this.globalTimeouts.getStates);
         let deviceData: DreameMiioResponse | null = null;
         this.adapter.log.debug('get params for Dreame');
-        const chunkSize = 15;
+        const chunkSize = this.chunkSize;
         for (let index = 0; index < this.PARAMS.length; index += chunkSize) {
             try {
                 const request = this.PARAMS.slice(index, index + chunkSize).map(property => ({
@@ -200,8 +202,9 @@ class DreameManager {
             }
 
             const answer = resultArray(deviceData);
+            // match by siid/piid only, some devices replace the did in the answer
             answer?.forEach(element => {
-                for (const propertyDefinition of Object.values(DreameProperties)) {
+                for (const propertyDefinition of Object.values(this.properties)) {
                     if (
                         propertyDefinition.control !== undefined &&
                         propertyDefinition.siid == element.siid &&
@@ -221,7 +224,7 @@ class DreameManager {
     }
 
     updateObjectValue(property: DreamePropertyDefinition, control: string, element: DreamePropertyValue): void {
-        let value = element.value;
+        let value = property.convert ? property.convert(element.value) : element.value;
         if (!this.getSpecialHandlingValues(property.control, value)) {
             value = this.mapDeviceValueToStateValue(value, property);
             if (property.type === 'int') {
@@ -245,12 +248,15 @@ class DreameManager {
                     return mappingKey;
                 }
             }
+            if (property.control_fallback !== undefined) {
+                return property.control_fallback;
+            }
         }
         return value;
     }
 
     getSpecialHandlingValues(control: string | undefined, dreameValue: unknown): boolean {
-        if (!control || control !== DreameProperties.CHARGING_STATUS.control) {
+        if (!control || control !== this.properties.CHARGING_STATUS?.control) {
             return false;
         }
         const value = dreameValue == 1;
@@ -271,7 +277,7 @@ class DreameManager {
 
         let deviceData: DreameMiioResponse | boolean | null = null;
         try {
-            for (const propertyDefinition of Object.values(DreameProperties)) {
+            for (const propertyDefinition of Object.values(this.properties)) {
                 if (id == propertyDefinition.control) {
                     deviceData = await this.sendValueToDevice(propertyDefinition, state);
                 }
@@ -285,7 +291,7 @@ class DreameManager {
                 return;
             }
 
-            for (const actionDefinition of Object.values(DreameActions)) {
+            for (const actionDefinition of Object.values(this.actions)) {
                 if (id == actionDefinition.control) {
                     deviceData = await this.sendActionToDevice(actionDefinition);
                 }
@@ -369,12 +375,14 @@ class DreameManager {
     }
 
     async callWashBaseAction(parameters: string): Promise<boolean> {
-        const actionParameters = [{ piid: DreameProperties.CLEANING_PROPERTIES.piid, value: parameters }];
         this.adapter.log.debug('Send washbase action');
-        if (!this.washBaseAvailable) {
+        const cleaningProperties = this.properties.CLEANING_PROPERTIES;
+        const startWashing = this.actions.START_WASHING;
+        if (!this.washBaseAvailable || !cleaningProperties || !startWashing) {
             return false;
         }
-        return this.sendActionToDevice(DreameActions.START_WASHING, actionParameters);
+        const actionParameters = [{ piid: cleaningProperties.piid, value: parameters }];
+        return this.sendActionToDevice(startWashing, actionParameters);
     }
 
     async sendValueToDevice(
