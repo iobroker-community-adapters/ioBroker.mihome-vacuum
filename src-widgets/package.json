@@ -13,7 +13,7 @@
         "@iobroker/gui-components": "^10.4.6",
         "@iobroker/types-vis-2": "~2.20.9",
         "@module-federation/vite": "1.24.0",
-        "@mui/icons-material": "^9.5.0",
+        "@mui/icons-material": "^9.6.0",
         "@mui/material": "^9.5.0",
         "@mui/system": "^9.5.0",
         "@types/node": "^26.6.6",
