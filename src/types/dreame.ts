@@ -43,7 +43,7 @@ export interface DreameAdapter {
     clearTimeout: (timeout: AdapterTimeout | undefined) => void;
     setObjectNotExistsAsync(id: string, object: DreameObjectDefinition): Promise<unknown>;
     getObjectAsync(id: string): Promise<DreameStoredObject | null | undefined>;
-    setObjectAsync(id: string, object: DreameStoredObject): Promise<unknown>;
+    extendObjectAsync(id: string, object: { common: Record<string, unknown> }): Promise<unknown>;
     delObjectAsync(id: string): Promise<unknown>;
     setStateAsync(id: string, state: { val: unknown; ack: true }): Promise<unknown>;
     getStateAsync(id: string): Promise<{ val: unknown } | null | undefined>;
@@ -107,6 +107,6 @@ export interface DreameProtocolModule {
      * mapping and that this mapping does not serve. They are deleted on start, children before their channel.
      */
     DreameObsoleteObjects?: string[];
-    /** Changes of `common` of existing objects (ids relative to the instance): a value is set, null removes the attribute */
+    /** Values merged into `common` of existing objects (ids relative to the instance), e.g. the value range of the model */
     DreameObjectCommon?: Record<string, Record<string, unknown>>;
 }

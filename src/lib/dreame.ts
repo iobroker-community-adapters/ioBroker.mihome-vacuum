@@ -149,30 +149,21 @@ class DreameManager {
         }
     }
 
-    /** Adapts common of existing objects to the model, e.g. removes the range of the Roborock error codes */
+    /** Adapts common of existing objects to the model, e.g. the value range instead of the Roborock one */
     private async updateObjectCommon(): Promise<void> {
         for (const [id, changes] of Object.entries(this.objectCommon)) {
             try {
-                const object = await this.adapter.getObjectAsync(id);
-                if (!object?.common) {
+                const common = (await this.adapter.getObjectAsync(id))?.common;
+                if (
+                    !common ||
+                    Object.entries(changes).every(
+                        ([key, value]) => JSON.stringify(common[key]) === JSON.stringify(value),
+                    )
+                ) {
                     continue;
                 }
-                let changed = false;
-                for (const [key, value] of Object.entries(changes)) {
-                    if (value === null) {
-                        if (key in object.common) {
-                            delete object.common[key];
-                            changed = true;
-                        }
-                    } else if (JSON.stringify(object.common[key]) !== JSON.stringify(value)) {
-                        object.common[key] = value;
-                        changed = true;
-                    }
-                }
-                if (changed) {
-                    await this.adapter.setObjectAsync(id, object);
-                    this.adapter.log.debug(`Updated object ${id} for this model`);
-                }
+                await this.adapter.extendObjectAsync(id, { common: changes });
+                this.adapter.log.debug(`Updated object ${id} for this model`);
             } catch (error) {
                 this.adapter.log.debug(`Could not update object ${id}: ${String(error)}`);
             }

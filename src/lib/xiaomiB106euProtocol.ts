@@ -1,5 +1,5 @@
 import type { DreameActionDefinition, DreamePropertyDefinition, DreameProtocolModule } from '../types/dreame';
-import { XiaomiBlockedObjects, XiaomiObjectCommon, XiaomiObsoleteObjects } from './xiaomiProtocol';
+import { XiaomiBlockedObjects, XiaomiObsoleteObjects } from './xiaomiProtocol';
 
 /*
  * MIoT mapping for xiaomi.vacuum.b106eu (#1281),
@@ -125,6 +125,12 @@ const B106euObsoleteObjects: string[] = [
     ...XiaomiObsoleteObjects.filter(id => !id.startsWith('setting.')),
 ];
 
+// The stock objects carry the Roborock ranges: error codes up to 120, volume from 30 %
+const B106euObjectCommon: Record<string, Record<string, unknown>> = {
+    'info.error': { max: 3000 },
+    'control.sound_volume': { min: 0 },
+};
+
 // status (2.1) is requested once, it fills info.state and info.is_charging
 const B106euPollingProperties = Object.values(B106euProperties).filter(
     property => property.control && property !== B106euProperties.CHARGING_STATUS,
@@ -140,5 +146,5 @@ export const xiaomiB106euProtocol: DreameProtocolModule = {
     DreameBlockedObjects: B106euBlockedObjects,
     DreamePollingProperties: B106euPollingProperties,
     DreameObsoleteObjects: B106euObsoleteObjects,
-    DreameObjectCommon: XiaomiObjectCommon,
+    DreameObjectCommon: B106euObjectCommon,
 };

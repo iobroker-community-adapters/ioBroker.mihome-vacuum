@@ -142,9 +142,9 @@ export const XiaomiObsoleteObjects: string[] = [
     'control.stopDrying',
 ];
 
-// The stock objects carry the Roborock ranges: error codes up to 120 with texts, volume from 30 %
-export const XiaomiObjectCommon: Record<string, Record<string, unknown>> = {
-    'info.error': { max: null, states: null },
+// The stock objects carry the Roborock ranges: error codes up to 120, volume from 30 %
+const XiaomiObjectCommon: Record<string, Record<string, unknown>> = {
+    'info.error': { max: 420000 },
     'control.sound_volume': { min: 0 },
 };
 

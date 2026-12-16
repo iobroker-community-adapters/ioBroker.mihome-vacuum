@@ -30,8 +30,9 @@ function createAdapter() {
         async getObjectAsync(id) {
             return this.objects.get(id) ?? null;
         },
-        async setObjectAsync(id, object) {
-            this.objects.set(id, object);
+        async extendObjectAsync(id, object) {
+            const stored = this.objects.get(id) ?? {};
+            this.objects.set(id, { ...stored, common: { ...stored.common, ...object.common } });
         },
         async delObjectAsync(id) {
             this.objects.delete(id);
@@ -597,7 +598,7 @@ describe('DreameManager clean-up for Xiaomi models (#1011, #1281)', () => {
         });
     }
 
-    it('deletes the objects of the Dreame mapping and removes the Roborock ranges', async () => {
+    it('deletes the objects of the Dreame mapping and replaces the Roborock ranges', async () => {
         const adapter = createAdapter();
         for (const id of [
             'control.start',
@@ -628,6 +629,8 @@ describe('DreameManager clean-up for Xiaomi models (#1011, #1281)', () => {
         assert.deepEqual(adapter.objects.get('info.error').common, {
             name: 'Error',
             type: 'number',
+            max: 420000,
+            states: { 0: 'No error' },
             custom: { 'history.0': {} },
         });
         assert.deepEqual(adapter.objects.get('control.sound_volume').common, {
