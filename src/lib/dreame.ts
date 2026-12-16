@@ -52,6 +52,8 @@ class DreameManager {
     readonly properties: Record<string, DreamePropertyDefinition>;
     readonly actions: Record<string, DreameActionDefinition>;
     readonly blockedObjects: string[];
+    readonly obsoleteObjects: string[];
+    readonly objectCommon: Record<string, Record<string, unknown>>;
     readonly chunkSize: number;
     washBaseAvailable = false;
     globalTimeouts: Record<string, AdapterTimeout | undefined> = {};
@@ -70,6 +72,8 @@ class DreameManager {
         this.properties = protocolModule.DreameProperties;
         this.actions = protocolModule.DreameActions;
         this.blockedObjects = protocolModule.DreameBlockedObjects;
+        this.obsoleteObjects = protocolModule.DreameObsoleteObjects ?? [];
+        this.objectCommon = protocolModule.DreameObjectCommon ?? {};
         this.chunkSize = protocolModule.PropertyChunkSize ?? 15;
         const washBaseStatus = this.properties.SELF_WASH_BASE_STATUS;
         // the wash base status is only polled once the probe below found a wash base
@@ -112,19 +116,67 @@ class DreameManager {
     }
 
     private async createObjects(prefix: string, definitions: DreameObjectDefinition[], logName: string): Promise<void> {
+        const allowed = definitions.filter(object => !this.blockedObjects.includes(object._id));
+        // a channel (empty id) whose states are all blocked is not created
+        if (!allowed.some(object => object._id)) {
+            return;
+        }
         await Promise.all(
-            definitions.map(async object => {
-                if (!this.blockedObjects.includes(object._id)) {
-                    const contents = await this.adapter.setObjectNotExistsAsync(
-                        `${prefix}${object._id ? `.${object._id}` : ''}`,
-                        object,
-                    );
-                    if (contents) {
-                        this.adapter.log.debug(`Create ${logName}: ${JSON.stringify(contents)}`);
-                    }
+            allowed.map(async object => {
+                const contents = await this.adapter.setObjectNotExistsAsync(
+                    `${prefix}${object._id ? `.${object._id}` : ''}`,
+                    object,
+                );
+                if (contents) {
+                    this.adapter.log.debug(`Create ${logName}: ${JSON.stringify(contents)}`);
                 }
             }),
         );
+    }
+
+    /** Deletes objects that older versions created with the Dreame mapping and that this model does not support */
+    private async removeObsoleteObjects(): Promise<void> {
+        // sequential, so that the states are gone before their channel
+        for (const id of this.obsoleteObjects) {
+            try {
+                if (await this.adapter.getObjectAsync(id)) {
+                    await this.adapter.delObjectAsync(id);
+                    this.adapter.log.debug(`Deleted object ${id}, which this model does not support`);
+                }
+            } catch (error) {
+                this.adapter.log.debug(`Could not delete object ${id}: ${String(error)}`);
+            }
+        }
+    }
+
+    /** Adapts common of existing objects to the model, e.g. removes the range of the Roborock error codes */
+    private async updateObjectCommon(): Promise<void> {
+        for (const [id, changes] of Object.entries(this.objectCommon)) {
+            try {
+                const object = await this.adapter.getObjectAsync(id);
+                if (!object?.common) {
+                    continue;
+                }
+                let changed = false;
+                for (const [key, value] of Object.entries(changes)) {
+                    if (value === null) {
+                        if (key in object.common) {
+                            delete object.common[key];
+                            changed = true;
+                        }
+                    } else if (JSON.stringify(object.common[key]) !== JSON.stringify(value)) {
+                        object.common[key] = value;
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    await this.adapter.setObjectAsync(id, object);
+                    this.adapter.log.debug(`Updated object ${id} for this model`);
+                }
+            } catch (error) {
+                this.adapter.log.debug(`Could not update object ${id}: ${String(error)}`);
+            }
+        }
     }
 
     async init(): Promise<void> {
@@ -157,6 +209,8 @@ class DreameManager {
             await this.createObjects('control', objects.wash_base, 'Wash Base State for control');
             await this.createObjects('info', objects.wash_base_info, 'Wash Base State for info');
         }
+        await this.removeObsoleteObjects();
+        await this.updateObjectCommon();
         this.adapter.log.debug('Create State done!');
     }
 
@@ -293,7 +347,7 @@ class DreameManager {
 
             for (const actionDefinition of Object.values(this.actions)) {
                 if (id == actionDefinition.control) {
-                    deviceData = await this.sendActionToDevice(actionDefinition);
+                    deviceData = await this.sendActionToDevice(actionDefinition, actionDefinition.in);
                 }
             }
             if (deviceData && typeof deviceData === 'object' && deviceData.result) {
@@ -396,6 +450,9 @@ class DreameManager {
                     value = mappedValue;
                 }
             }
+        }
+        if (propertyDefinition.convertToDevice) {
+            value = propertyDefinition.convertToDevice(value);
         }
         this.adapter.log.debug(`Changing Dreame property: ${propertyDefinition.control}`);
         return this.Miio.sendMessage('set_properties', [

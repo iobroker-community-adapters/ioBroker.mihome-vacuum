@@ -71,10 +71,13 @@ not listed above usually works with the same library: basic control, status, bat
 the robot uses the standard properties, and properties the robot does not expose stay empty. If such a model works for you, open an issue
 with the model id and firmware version so it can be added to the table.
 
-`xiaomi.vacuum.d109gl` (X20 Max) and `xiaomi.vacuum.d102gl` do not follow the Dreame layout but Xiaomi's own MIOT specification. They use
-a property and action mapping of their own (status, error, cleaning area and time, battery, volume, do-not-disturb and the mop pad, main
-brush, side brush and filter consumables); map actions are not sent to these models. Other `xiaomi.vacuum.*` models still use the Dreame
-mapping ([#1011](https://github.com/iobroker-community-adapters/ioBroker.mihome-vacuum/issues/1011)).
+`xiaomi.vacuum.d109gl` (X20 Max), `xiaomi.vacuum.d102gl` and `xiaomi.vacuum.b106eu` do not follow the Dreame layout but Xiaomi's own MIOT
+specification. They use a property and action mapping of their own (status, error, cleaning area and time, battery, volume, do-not-disturb
+and the mop pad, main brush, side brush and filter consumables; on the b106eu also suction and water level); map actions are not sent to
+these models. The b106eu has no locate action, so it has no `control.find`, and `control.pause` stops the cleaning. On start, the adapter
+deletes the states that older versions created for these models with the Dreame mapping, such as `info.dock_state` or `history.*`. Other
+`xiaomi.vacuum.*` models still use the Dreame mapping ([#1011](https://github.com/iobroker-community-adapters/ioBroker.mihome-vacuum/issues/1011),
+[#1281](https://github.com/iobroker-community-adapters/ioBroker.mihome-vacuum/issues/1281)).
 
 If the log shows `Model <id> not supported! You can try to setup manually a library in settings.`, the model id starts with a prefix the
 adapter does not know (for example `ijai` or `xtl`). The adapter then creates no states although the instance is running. You can force one
@@ -415,7 +418,10 @@ requests.
 -->
 ### **WORK IN PROGRESS**
 
-* (GermanBluefox) xiaomi.vacuum.d109gl and xiaomi.vacuum.d102gl use their own MIoT mapping instead of the Dreame mapping; the consumable resets no longer send foreign actions such as clear-map (#1011)
+* (@GermanBluefox) xiaomi.vacuum.d109gl and xiaomi.vacuum.d102gl use their own MIoT mapping instead of the Dreame mapping; the consumable resets no longer send foreign actions such as clear-map (#1011)
+* (@GermanBluefox) xiaomi.vacuum.b106eu uses its own MIoT mapping: correct status, charging, volume, cleaning time and area, suction and water level and consumables; status notices such as 2105 are no longer reported as error, and the find button no longer sends reset-consumable (#1281)
+* (@GermanBluefox) The cleaning area of d109gl and d102gl is converted to m²; states of the Dreame mapping that these models do not support are deleted on start, and the error and volume states no longer warn about values out of range (#1011, #1281)
+* (@GermanBluefox) The vis widgets hide the find button when the robot has no find state
 
 ### 6.3.0 (2026-12-05)
 

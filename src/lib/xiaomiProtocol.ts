@@ -37,7 +37,14 @@ const XiaomiProperties: Record<string, DreamePropertyDefinition> = {
         type: 'int',
     },
     ERROR: { did: '', siid: 2, piid: 3, control: 'info.error', type: 'int' },
-    CLEANED_AREA: { did: '', siid: 2, piid: 6, control: 'info.cleanedarea' },
+    // device reports 0.01 m², state is in m²
+    CLEANED_AREA: {
+        did: '',
+        siid: 2,
+        piid: 6,
+        control: 'info.cleanedarea',
+        convert: value => Number(value) / 100,
+    },
     // device reports seconds, state is in minutes
     CLEANING_TIME: {
         did: '',
@@ -78,7 +85,7 @@ const XiaomiActions: Record<string, DreameActionDefinition> = {
     RESET_DUST_BAG: { did: '', siid: 19, aiid: 1 },
 };
 
-const XiaomiBlockedObjects: string[] = [
+export const XiaomiBlockedObjects: string[] = [
     'carpet_mode',
     'clean_home',
     'clearQueue',
@@ -116,6 +123,31 @@ const XiaomiBlockedObjects: string[] = [
     'dock_state',
 ];
 
+// Created by the Dreame mapping of older versions; this mapping creates none of them again
+export const XiaomiObsoleteObjects: string[] = [
+    'setting.suction_grade',
+    'setting.water_grade',
+    'history.total_time',
+    'history.total_cleanups',
+    'history.total_area',
+    'history.allTableJSON',
+    'history.allTableHTML',
+    'history',
+    'consumable.sensors',
+    'consumable.sensors_reset',
+    'info.dock_state',
+    'control.washMop',
+    'control.pauseWashMop',
+    'control.startDrying',
+    'control.stopDrying',
+];
+
+// The stock objects carry the Roborock ranges: error codes up to 120 with texts, volume from 30 %
+export const XiaomiObjectCommon: Record<string, Record<string, unknown>> = {
+    'info.error': { max: null, states: null },
+    'control.sound_volume': { min: 0 },
+};
+
 export const xiaomiProtocol: DreameProtocolModule = {
     DreameWaterVolumes: {},
     DreameErrors: {},
@@ -126,4 +158,6 @@ export const xiaomiProtocol: DreameProtocolModule = {
     DreameBlockedObjects: XiaomiBlockedObjects,
     // the device does not answer requests with more than about 8 properties
     PropertyChunkSize: 8,
+    DreameObsoleteObjects: XiaomiObsoleteObjects,
+    DreameObjectCommon: XiaomiObjectCommon,
 };
