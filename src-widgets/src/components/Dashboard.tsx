@@ -414,6 +414,7 @@ export function Dashboard(props: DashboardProps): React.JSX.Element {
                             onStart={onStart}
                             onPause={onPause}
                             onHome={onHome}
+                            hasFind={has(data.findOid)}
                             onFind={onFind}
                         />
                         {showSettings || showDock || showSchedule ? (

@@ -43,6 +43,8 @@ export interface OverviewProps {
     onStart: () => void;
     onPause: () => void;
     onHome: () => void;
+    /** Robots without a locate action (e.g. xiaomi.vacuum.b106eu) have no find state */
+    hasFind: boolean;
     onFind: () => void;
 }
 
@@ -254,13 +256,15 @@ export const Overview = React.memo(function Overview(props: OverviewProps): Reac
                             icon={<HomeIcon />}
                             onClick={props.onHome}
                         />
-                        <ControlButton
-                            theme={theme}
-                            size={size}
-                            label={text('find')}
-                            icon={<LocationSearchingIcon />}
-                            onClick={props.onFind}
-                        />
+                        {props.hasFind ? (
+                            <ControlButton
+                                theme={theme}
+                                size={size}
+                                label={text('find')}
+                                icon={<LocationSearchingIcon />}
+                                onClick={props.onFind}
+                            />
+                        ) : null}
                     </Box>
                 </Box>
                 <Box
