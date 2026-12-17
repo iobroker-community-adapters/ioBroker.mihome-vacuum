@@ -168,7 +168,8 @@ describe('DreameManager status polling', () => {
         await firstManager.close();
         await secondManager.close();
 
-        assert.equal(firstAdapter.states.size, 1);
+        // the status also sets info.is_cleaning
+        assert.deepEqual([...firstAdapter.states.keys()].sort(), ['info.is_cleaning', 'info.state']);
         assert.equal(secondAdapter.states.size, 0);
     });
 
@@ -204,6 +205,31 @@ describe('DreameManager status polling', () => {
         assert.equal(callCount, 2);
         assert.equal(adapter.states.size, 0);
         assert.deepEqual(manager.globalTimeouts, {});
+    });
+});
+
+describe('DreameManager info.is_cleaning (#1347)', () => {
+    it('sets info.is_cleaning together with info.state', () => {
+        const originalMain = DreameManager.prototype.main;
+        DreameManager.prototype.main = async () => undefined;
+        let manager;
+        const adapter = createAdapter();
+        try {
+            manager = new DreameManager(asDreameAdapter(adapter), { sendMessage: async () => ({}) });
+        } finally {
+            DreameManager.prototype.main = originalMain;
+        }
+        const state = { did: '', siid: 2, piid: 1, control: 'info.state', control_mapping: { 5: 1, 6: 5, 31: 12 }, type: 'int' };
+        const results = [1, 5, 12].map(value => {
+            manager.updateObjectValue(state, 'info.state', { did: '', siid: 2, piid: 1, code: 0, value });
+            return [adapter.states.get('info.state').val, adapter.states.get('info.is_cleaning').val];
+        });
+
+        assert.deepEqual(results, [
+            [5, true],
+            [6, false],
+            [31, true],
+        ]);
     });
 });
 
@@ -281,6 +307,11 @@ describe('DreameManager TypeScript runtime', () => {
         assert.equal(result.objectIds.includes('info.battery'), true);
         assert.equal(result.objectIds.includes('history.total_time'), true);
         assert.deepEqual(result.states.find(([id]) => id === 'info.state'), ['info.state', { val: 10, ack: true }]);
+        assert.deepEqual(result.states.find(([id]) => id === 'info.is_cleaning'), [
+            'info.is_cleaning',
+            { val: false, ack: true },
+        ]);
+        assert.equal(result.objectIds.includes('info.is_cleaning'), true);
         assert.deepEqual(result.states.find(([id]) => id === 'info.is_charging'), [
             'info.is_charging',
             { val: true, ack: true },

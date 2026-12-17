@@ -274,6 +274,7 @@ authors: `{ help, commands }`, where `commands` lists every message with `write:
 |---------------------|-------------------------------------------------------|
 | `info.connection`   | Local connection status                               |
 | `info.state`        | Numeric robot state with readable state labels        |
+| `info.is_cleaning`  | `true` while the robot cleans                         |
 | `info.error`        | Numeric error code with readable error labels         |
 | `info.battery`      | Battery level in percent                              |
 | `info.cleanedarea`  | Area cleaned during the current/latest job            |
@@ -288,6 +289,9 @@ authors: `{ help, commands }`, where `commands` lists every message with `write:
 
 `info.state` and `info.error` provide enumerated text in the ioBroker object definition. Unknown codes remain visible so they can be reported without
 losing the original value.
+
+`info.is_cleaning` is derived from `info.state` (from `control.run_state` for Viomi): cleaning, spot, zone and room cleaning, mopping, manual
+mode and remote control count as cleaning; idle, paused, returning, charging, docking, emptying the bin and washing or drying the mop do not.
 
 ## VIS 1 and VIS 2 widgets
 
@@ -408,6 +412,10 @@ requests.
     ### **WORK IN PROGRESS**
     * ()
 -->
+### **WORK IN PROGRESS**
+
+* (@GermanBluefox) Added the state `info.is_cleaning`: `true` while the robot cleans, `false` while it is idle, paused, returning, charging or busy at the dock (#1347)
+
 ### 6.3.0 (2026-12-05)
 
 * (@GermanBluefox) The used UDP port is reported to js-controller 8, which warns when a port is used twice

@@ -60,7 +60,8 @@ jobs:
                   install-command: "npm ci && npm ci --prefix src-admin && npm ci --prefix src-widgets"
                   lint: true
 
-    # Runs adapter tests on all supported node versions and OSes
+    # Runs adapter tests on all supported node versions, on Linux and Windows.
+    # No macOS: its hosted runners are too scarce, the jobs were cancelled before they started and blocked PRs and releases.
     adapter-tests:
         if: contains(github.event.head_commit.message, '[skip ci]') == false
 
@@ -70,7 +71,7 @@ jobs:
         strategy:
             matrix:
                 node-version: [22.x, 24.x, 26.x]
-                os: [ubuntu-latest, windows-latest, macos-latest]
+                os: [ubuntu-latest, windows-latest]
 
         steps:
             - name: Test adapter
