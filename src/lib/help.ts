@@ -139,12 +139,12 @@ Commands (sendTo mihome-vacuum.0):
 - saveTimers, discovery, startCloudLogin, getProtectedConfigStatus, saveConfig, send: for the settings, not for
   agents.
 
-States (mihome-vacuum.0.*): info.state (status with texts), info.battery, info.error, info.queue,
-info.cleanedarea, info.cleanedtime; control.start / pause / home / find / spotclean / clearQueue (true = do it),
-control.clean_home (true cleans, false goes home), control.fan_power, control.goTo ("x,y": drive there),
-control.zoneClean (coordinates as for cleanZone); rooms.<room>.roomClean (true cleans that room),
-rooms.loadRooms (true reloads the rooms from the robot), rooms.addRoom (a segment number or "x1,y1,x2,y2" adds a
-room channel by hand), rooms.multiRoomClean (true cleans every room channel assigned to it); consumable.*,
+States (mihome-vacuum.0.*): info.state (status with texts), info.is_cleaning (true while it cleans), info.battery,
+info.error, info.queue, info.cleanedarea, info.cleanedtime; control.start / pause / home / find / spotclean /
+clearQueue (true = do it), control.clean_home (true cleans, false goes home), control.fan_power, control.goTo
+("x,y": drive there), control.zoneClean (coordinates as for cleanZone); rooms.<room>.roomClean (true cleans that
+room), rooms.loadRooms (true reloads the rooms from the robot), rooms.addRoom (a segment number or "x1,y1,x2,y2"
+adds a room channel by hand), rooms.multiRoomClean (true cleans every room channel assigned to it); consumable.*,
 history.* (total_time, total_area, total_cleanups, allTableJSON).
 
 How to talk to the user:

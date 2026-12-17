@@ -308,6 +308,49 @@ describe('VacuumManager safe debug logging', () => {
         assert.equal(debugMessages.some(message => message.includes('PRIVATE_STATUS_MARKER')), false);
         await manager.close();
     });
+
+    it('derives info.is_cleaning from the robot state (#1347)', async () => {
+        const results = {};
+        for (const state of [5, 8, 10, 18, 23]) {
+            const status = {
+                state,
+                battery: 80,
+                clean_time: 60,
+                clean_area: 10000,
+                error_code: 0,
+                in_cleaning: 1,
+                fan_power: 102,
+                dnd_enabled: 0,
+                map_status: 3,
+            };
+            const { manager, adapter } = createManager(async () => ({ result: [status] }));
+            const values = new Map();
+            adapter.setStateAsync = async (id, value) => values.set(id, value);
+            [
+                'setMop',
+                'setNewSuctionValues',
+                'setWaterBox',
+                'setWaterBoxMode',
+                'setMopMode',
+                'setDockStatus',
+                'setDustCollect',
+                'setWashMop',
+            ].forEach(method => (manager.features[method] = async () => undefined));
+            manager.lastMapState = 3;
+
+            await manager.setGetStatus();
+            results[state] = values.get('info.is_cleaning');
+            await manager.close();
+        }
+
+        assert.deepEqual(results, {
+            5: { val: true, ack: true },
+            8: { val: false, ack: true },
+            10: { val: false, ack: true },
+            18: { val: true, ack: true },
+            23: { val: false, ack: true },
+        });
+    });
 });
 
 describe('VacuumManager object lookup', () => {

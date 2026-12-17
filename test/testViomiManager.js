@@ -157,6 +157,7 @@ describe('ViomiManager status polling', () => {
         await manager.close();
 
         assert.deepEqual(adapter.states.get('control.run_state'), { val: 5, ack: true });
+        assert.deepEqual(adapter.states.get('info.is_cleaning'), { val: false, ack: true });
         assert.deepEqual(adapter.states.get('control.suction_grade'), { val: 3, ack: true });
         assert.deepEqual(adapter.states.get('control.battary_life'), { val: 80, ack: true });
         assert.deepEqual(adapter.states.get('control.light_state'), { val: true, ack: true });
@@ -171,7 +172,23 @@ describe('ViomiManager status polling', () => {
         await waitForPolling();
         await manager.close();
 
-        assert.deepEqual([...adapter.states.keys()].sort(), ['control.run_state', 'control.suction_grade']);
+        assert.deepEqual([...adapter.states.keys()].sort(), [
+            'control.run_state',
+            'control.suction_grade',
+            'info.is_cleaning',
+        ]);
+    });
+
+    it('sets info.is_cleaning while the Viomi run_state is cleaning (#1347)', async () => {
+        const adapter = createAdapter();
+        const manager = new ViomiManager(asViomiAdapter(adapter), {
+            sendMessage: async () => ({ result: [6, 2] }),
+        });
+
+        await waitForPolling();
+        await manager.close();
+
+        assert.deepEqual(adapter.states.get('info.is_cleaning'), { val: true, ack: true });
     });
 
     it('ignores a malformed non-array result', async () => {
@@ -230,8 +247,9 @@ describe('ViomiManager TypeScript runtime', () => {
         await waitForPolling();
         await manager.close();
 
-        assert.equal(objectIds.length, 20);
+        assert.equal(objectIds.length, 21);
         assert.equal(objectIds.includes('control.run_state'), true);
+        assert.equal(objectIds.includes('info.is_cleaning'), true);
         assert.equal(objectIds.includes('control.light_state'), true);
         assert.deepEqual(adapter.states.get('control.run_state'), { val: 5, ack: true });
         assert.deepEqual(adapter.states.get('control.battary_life'), { val: 80, ack: true });
