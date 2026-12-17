@@ -1,7 +1,8 @@
 {
   "plugins": [
     "iobroker",
-    "license"
+    "license",
+    "manual-review"
   ],
   "addPlaceholder": true
 }
