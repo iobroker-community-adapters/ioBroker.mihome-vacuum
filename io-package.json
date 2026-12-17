@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "mihome-vacuum",
-    "version": "6.3.0",
+    "version": "6.4.0",
     "news": {
+      "6.4.0": {
+        "en": "Added the state `info.is_cleaning`: `true` while the robot cleans, `false` while it is idle, paused, returning, charging or busy at the dock (#1347)",
+        "de": "Status `info.is_cleaning` hinzugefügt: `true` beim Reinigen, `false`, wenn er an der Dock ist (#1347)",
+        "ru": "Добавлено состояние `info.is_cleaning`: `true` во время уборки, `false`, когда робот бездействует, приостановлен, возвращается, заряжается или занят на док-станции (#1347)",
+        "pt": "Adicionado o estado `info.is_cleaning`: `true` enquanto o robô limpa, `false` quando está parado, retornando ou carregado (#1347)",
+        "nl": "De status `info.is_cleaning` toegevoegd: `true` terwijl de robot schoonmaakt, `false` als hij inactief is, gepauzeerd, terugkeert, aan het opladen is of bezig is in het dock (#1347)",
+        "fr": "Ajout de l'état « info.is_cleaning » : « vrai » pendant que le robot nettoie, « faux » lorsqu'il est inactif, en pause, en charge ou occupé au dock (#1347)",
+        "it": "Aggiunto lo stato `info.is_cleaning`: `true` mentre il robot pulisce, `falso` se è inattivo, in pausa, torna in carica o è occupato (#1347)",
+        "es": "Se ha añadido el estado «info.is_cleaning»: «verdadero» mientras el robot limpia, «falso» cuando está inactivo, en pausa, regresa, se carga o está ocupado en el muelle (#1347)",
+        "pl": "Dodano stan `info.is_cleaning`: `true`, gdy robot czyści, `fałszy`, gdy jest bezczynny, wstrzymany, powracający, ładowany lub zajęty w stacji dokującej (#1347)",
+        "uk": "Додано стан `info.is_cleaning`: `true`, поки робот чистить, `false`, поки він не працює, призупинений, повертається, заряджається або зайнятий на доці (#1347)",
+        "zh-cn": "添加了 `info.is_cleaning` 状态：机器人清理时为 true，空闲、暂停、返回、充电或在底座忙碌时为 false (#1347)"
+      },
       "6.3.0": {
         "en": "The used UDP port is reported to js-controller 8, which warns when a port is used twice\nAdded the message \"help\": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help\nFixed: the message \"cleanRooms\" now cleans the room channels of the given ioBroker rooms instead of throwing a TypeError",
         "de": "Der benutzte UDP-Port wird an js-controller 8 gemeldet, der warnt, wenn ein Port doppelt benutzt wird\nNachricht „help“ hinzugefügt: eine Beschreibung aller Nachrichten für KI-Agenten (z. B. pi-agent) und common.supportedMessages.help\nBehoben: Die Nachricht „cleanRooms“ reinigt jetzt die Raumkanäle der angegebenen ioBroker-Räume, statt einen TypeError zu werfen",
