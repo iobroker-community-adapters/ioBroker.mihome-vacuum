@@ -994,6 +994,20 @@ const objects = {
             native: {},
         },
         {
+            _id: 'is_cleaning',
+            type: 'state',
+            common: {
+                role: 'indicator.working',
+                name: 'Is cleaning',
+                desc: 'true while the robot cleans; false while it is idle, paused, returning, charging or busy at the dock',
+                type: 'boolean',
+                read: true,
+                write: false,
+                def: false,
+            },
+            native: {},
+        },
+        {
             _id: 'cleanedarea',
             type: 'state',
             common: {

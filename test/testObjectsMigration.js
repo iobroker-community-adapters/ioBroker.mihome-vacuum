@@ -6,7 +6,7 @@ describe('ioBroker object TypeScript runtime catalog', () => {
     it('matches the reviewed complete recursive catalog fixture', () => {
         const digest = crypto.createHash('sha256').update(JSON.stringify(objects)).digest('hex');
 
-        assert.equal(digest, '3c7a3e539f9affaf9432ce9bbd5a1ea2778301c34fab3a14ee9e65aa14d784d3');
+        assert.equal(digest, '327a42660bce83659ce581476a941825ea353da66962d97f7d5d304c864f1ad8');
     });
 
     it('preserves every top-level catalog consumed by runtime managers', () => {

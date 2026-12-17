@@ -1,5 +1,6 @@
 import objectsModule from './objects';
 import { dreameProtocol as protocol } from './dreameProtocol';
+import { isCleaningState } from './cleaningState';
 import type {
     DreameActionDefinition,
     DreameAdapter,
@@ -231,6 +232,9 @@ class DreameManager {
             }
             void this.adapter.setStateAsync(control, { val: value, ack: true });
             this.adapter.log.debug(`Updated Dreame property: ${control}`);
+            if (control === 'info.state') {
+                void this.adapter.setStateAsync('info.is_cleaning', { val: isCleaningState(value), ack: true });
+            }
         }
     }
 
