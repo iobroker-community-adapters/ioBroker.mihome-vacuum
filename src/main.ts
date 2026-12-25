@@ -25,6 +25,15 @@ const objects = /** @type {{deviceInfo: LegacyObjectDefinition[], customCommands
 const ViomiManager = require('./lib/viomi');
 const VacuumManager = require('./lib/vacuum');
 const DreameManager = require('./lib/dreame');
+const { xiaomiProtocol } = require('./lib/xiaomiProtocol');
+const { xiaomiB106euProtocol } = require('./lib/xiaomiB106euProtocol');
+
+// Xiaomi models with their own MIoT spec instead of the Dreame layout (#1011, #1281)
+const XIAOMI_MIOT_PROTOCOLS = new Map([
+    ['xiaomi.vacuum.d109gl', xiaomiProtocol],
+    ['xiaomi.vacuum.d102gl', xiaomiProtocol],
+    ['xiaomi.vacuum.b106eu', xiaomiB106euProtocol],
+]);
 
 export class MihomeVacuum extends utils.Adapter {
     constructor(options = {}) {
@@ -234,7 +243,10 @@ export class MihomeVacuum extends utils.Adapter {
         //we get a model so we can select a protocol
         if (manager) {
             this.device = DeviceModel;
-            const vacuum = new manager(this, this.miio);
+            const xiaomiMiotProtocol = manager === DreameManager ? XIAOMI_MIOT_PROTOCOLS.get(DeviceModel) : undefined;
+            const vacuum = xiaomiMiotProtocol
+                ? new DreameManager(this, this.miio, xiaomiMiotProtocol)
+                : new manager(this, this.miio);
             this.vacuum = vacuum;
             try {
                 await vacuum.ready;
