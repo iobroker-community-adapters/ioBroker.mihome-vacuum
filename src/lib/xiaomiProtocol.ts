@@ -14,7 +14,10 @@ const XiaomiState: Record<string, number> = {
     SWEEPING: 4,
     PAUSED: 5,
     RETURNING: 6,
+    GO_WASH: 7,
     CHARGING_COMPLETED: 9,
+    SWEEPING_AND_MOPPING: 16,
+    MOPPING: 17,
 };
 
 const XiaomiProperties: Record<string, DreamePropertyDefinition> = {
@@ -30,6 +33,9 @@ const XiaomiProperties: Record<string, DreamePropertyDefinition> = {
             6: XiaomiState.RETURNING,
             8: XiaomiState.CHARGING,
             10: XiaomiState.PAUSED,
+            26: XiaomiState.GO_WASH,
+            30: XiaomiState.MOPPING,
+            31: XiaomiState.SWEEPING_AND_MOPPING,
             34: XiaomiState.CHARGING_COMPLETED,
         },
         // all other status values are not mapped yet

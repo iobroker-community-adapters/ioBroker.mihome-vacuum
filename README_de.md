@@ -59,6 +59,7 @@ installierten Firmware abhängen.
 | `dreame.vacuum.p2114a`  |       ✅        |         ✅         |       —       |   —   |
 | `dreame.vacuum.p2148o`  |       ✅        |         ✅         |       —       |   —   |
 | `dreame.vacuum.p2156o`  |       ✅        |         ✅         |       —       |   —   |
+| `xiaomi.vacuum.d109gl`  |       ✅        |         —         |       —       |   —   |
 
 `✅` bedeutet, dass die Funktion für das dokumentierte Modell unterstützt wird. `—` bedeutet, dass der Adapter diese Funktion für das Modell derzeit
 nicht bereitstellt.

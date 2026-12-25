@@ -564,6 +564,28 @@ describe('DreameManager with Xiaomi protocol (xiaomi.vacuum.d109gl, #1011)', () 
         assert.equal(objectIds.includes('info.dock_state'), false);
     });
 
+    it('maps the mop status values and sets info.is_cleaning', async () => {
+        const results = [];
+        for (const status of [7, 16, 17]) {
+            const adapter = createAdapter();
+            const manager = new DreameManager(
+                asDreameAdapter(adapter),
+                createDevice({ '2.2': status }),
+                xiaomiProtocol,
+            );
+            await manager.ready;
+            await waitForManager();
+            await manager.close();
+            results.push([status, adapter.states.get('info.state').val, adapter.states.get('info.is_cleaning').val]);
+        }
+
+        assert.deepEqual(results, [
+            [7, 26, false],
+            [16, 31, true],
+            [17, 30, true],
+        ]);
+    });
+
     it('maps unknown status values to unknown instead of guessing', () => {
         const manager = new DreameManager(
             asDreameAdapter(createAdapter()),

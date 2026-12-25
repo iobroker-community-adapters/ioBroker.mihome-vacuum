@@ -60,6 +60,7 @@ not guaranteed until they have been tested. Available functions can also vary wi
 | `dreame.vacuum.p2114a` |      ✅       |        ✅        |       —       |  —  |
 | `dreame.vacuum.p2148o` |      ✅       |        ✅        |       —       |  —  |
 | `dreame.vacuum.p2156o` |      ✅       |        ✅        |       —       |  —  |
+| `xiaomi.vacuum.d109gl` |      ✅       |        —         |       —       |  —  |
 
 `✅` means that the function is supported for the documented model. `—` means that the adapter does not currently provide that function for the model.
 
@@ -420,6 +421,10 @@ requests.
     ### **WORK IN PROGRESS**
     * ()
 -->
+### **WORK IN PROGRESS**
+
+* (GermanBluefox) The status values GoWash, Mopping and Sweeping and Mopping of xiaomi.vacuum.d109gl and xiaomi.vacuum.d102gl are mapped to `info.state` and `info.is_cleaning` (#1011)
+
 ### 6.5.0 (2026-12-25)
 
 * (@GermanBluefox) xiaomi.vacuum.d109gl and xiaomi.vacuum.d102gl use their own MIoT mapping instead of the Dreame mapping; the consumable resets no longer send foreign actions such as clear-map (#1011)
