@@ -673,6 +673,30 @@ describe('DreameManager clean-up for Xiaomi models (#1011, #1281)', () => {
         });
     });
 
+    for (const [name, protocol] of [
+        ['d109gl', xiaomiProtocol],
+        ['b106eu', xiaomiB106euProtocol],
+    ]) {
+        it(`raises the max of an info.state object created by an older version (${name})`, async () => {
+            const adapter = createAdapter();
+            adapter.objects.set('info.state', {
+                type: 'state',
+                common: { name: 'Vacuum state', type: 'number', max: 30, states: { 5: 'Cleaning' } },
+            });
+            const manager = new DreameManager(asDreameAdapter(adapter), createDevice({}), protocol);
+            await manager.ready;
+            await waitForManager();
+            await manager.close();
+
+            assert.deepEqual(adapter.objects.get('info.state').common, {
+                name: 'Vacuum state',
+                type: 'number',
+                max: 40,
+                states: { 5: 'Cleaning' },
+            });
+        });
+    }
+
     it('keeps the objects of the default Dreame mapping', async () => {
         const adapter = createAdapter();
         adapter.objects.set('info.dock_state', { type: 'state', common: { name: 'dock' } });

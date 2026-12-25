@@ -125,8 +125,10 @@ const B106euObsoleteObjects: string[] = [
     ...XiaomiObsoleteObjects.filter(id => !id.startsWith('setting.')),
 ];
 
-// The stock objects carry the Roborock ranges: error codes up to 120, volume from 30 %
+// The stock objects carry the Roborock ranges: error codes up to 120, volume from 30 %.
+// Objects of older adapter versions limit info.state to 30
 const B106euObjectCommon: Record<string, Record<string, unknown>> = {
+    'info.state': { max: 40 },
     'info.error': { max: 3000 },
     'control.sound_volume': { min: 0 },
 };
