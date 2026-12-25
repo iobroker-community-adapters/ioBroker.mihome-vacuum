@@ -20,6 +20,7 @@ const networkInfoProtocol = require('./networkInfoProtocol');
 const mapPointerProtocol = require('./mapPointerProtocol');
 const carpetModeProtocol = require('./carpetModeProtocol');
 const roomMappingProtocol = require('./roomMappingProtocol');
+const { isCleaningState } = require('./cleaningState');
 const { i18n, cleanStates, activeCleanStates, defaultCarpetModeSettings } = require('./vacuumProtocol');
 
 global.systemDictionary = require('../../admin/words.js');
@@ -774,6 +775,10 @@ class VacuumManager {
             });
             this.adapter.setStateAsync('info.state', {
                 val: status.state,
+                ack: true,
+            });
+            this.adapter.setStateAsync('info.is_cleaning', {
+                val: isCleaningState(status.state),
                 ack: true,
             });
             this.adapter.setStateAsync('info.cleanedtime', {

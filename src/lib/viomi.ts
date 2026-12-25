@@ -1,4 +1,5 @@
 import objectsModule from './objects';
+import { isViomiCleaningRunState } from './cleaningState';
 import type {
     ViomiAdapter,
     ViomiMiioClient,
@@ -148,6 +149,12 @@ class ViomiManager {
                         ack: true,
                     });
                 }
+                if (parameter === 'run_state') {
+                    void this.adapter.setStateAsync('info.is_cleaning', {
+                        val: isViomiCleaningRunState(element),
+                        ack: true,
+                    });
+                }
             });
         }
         if (!this.closed) {
@@ -159,11 +166,13 @@ class ViomiManager {
     }
 
     async initStates(): Promise<void> {
-        await Promise.all(
-            objects.viomiObjects.map((object: ViomiObjectDefinition) =>
+        const isCleaning = objects.stockInfo.find(object => object._id === 'is_cleaning');
+        await Promise.all([
+            ...objects.viomiObjects.map((object: ViomiObjectDefinition) =>
                 this.adapter.setObjectNotExistsAsync(`control${object._id ? `.${object._id}` : ''}`, object),
             ),
-        );
+            ...(isCleaning ? [this.adapter.setObjectNotExistsAsync('info.is_cleaning', isCleaning)] : []),
+        ]);
     }
 
     async stateChange(id: string, state: ViomiState | null | undefined): Promise<void> {

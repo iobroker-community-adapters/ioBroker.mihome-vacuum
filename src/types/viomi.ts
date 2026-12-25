@@ -22,6 +22,7 @@ export interface ViomiObjectDefinition {
 
 export interface ViomiObjectsModule {
     viomiObjects: ViomiObjectDefinition[];
+    stockInfo: ViomiObjectDefinition[];
 }
 
 export interface ViomiAdapter {
