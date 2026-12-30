@@ -422,6 +422,7 @@ requests.
     * ()
 -->
 ### **WORK IN PROGRESS**
+- (copilot) Adapter requires node.js >= 22.22.2 now
 
 * (GermanBluefox) The status values GoWash, Mopping and Sweeping and Mopping of xiaomi.vacuum.d109gl and xiaomi.vacuum.d102gl are mapped to `info.state` and `info.is_cleaning` (#1011)
 
