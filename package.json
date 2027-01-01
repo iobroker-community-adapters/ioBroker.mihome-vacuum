@@ -20,7 +20,7 @@
   ],
   "main": "build/main.js",
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=22.22.2"
   },
   "repository": {
     "type": "git",
