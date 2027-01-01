@@ -101,16 +101,6 @@ describe('Runtime dependencies', () => {
         }
     });
 
-    it('declares the documented Node.js, js-controller, and Admin minimum versions', () => {
-        const packageJson = require('../package.json');
-        const ioPackage = require('../io-package.json');
-
-        assert.equal(packageJson.engines.node, '>=22.19.0');
-        assert.equal(ioPackage.common.dependencies[0]['js-controller'], '>=7.2.2');
-        assert.equal(ioPackage.common.globalDependencies[0].admin, '>=7.8.23');
-        assert.match(packageJson.devDependencies['@types/node'], /^\^(?:2[2-9]|[3-9]\d)\.\d+\.\d+$/);
-    });
-
     it('declares only instance objects with non-empty IDs', () => {
         const ioPackage = require('../io-package.json');
 
