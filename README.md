@@ -461,7 +461,7 @@ requests.
 
 MIT License
 
-Copyright (c) 2023-2026 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
+Copyright (c) 2023-2027 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
 Copyright (c) 2017-2023 bluefox <dogafox@gmail.com>
 
 See [LICENSE](LICENSE) for the complete license text.
